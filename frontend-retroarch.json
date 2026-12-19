@@ -1,0 +1,28 @@
+{
+  "id": "retroarch",
+  "name": "RetroArch",
+  "tagline": "Retro game console with Sunshine/Moonlight streaming",
+  "author": "Aleks1688",
+  "version": "1.21.0",
+  "categories": ["games"],
+  "date_created": "2026-12-19",
+  "type": "lxc",
+  "updateable": true,
+  "gpu_support": true,
+  "privileged": true,
+  "interface": "https://<IP>:47990",
+  "documentation": "https://docs.retroarch.com/",
+  "website": "https://www.retroarch.com/",
+  "github": "https://github.com/libretro/RetroArch",
+  "install_script": "https://github.com/community-scripts/ProxmoxVE/raw/main/ct/retroarch.sh",
+  "install_proxmox": "https://github.com/community-scripts/ProxmoxVE/raw/main/install/retroarch-install.sh",
+  "resources": {
+    "cpu": 4,
+    "ram": 4096,
+    "hdd": 32,
+    "os": "Ubuntu",
+    "version": "24.04"
+  },
+  "default_network": "bridge=vmbr0,ip=dhcp",
+  "description": "RetroArch game console in an LXC with Sunshine/Moonlight streaming to a TV or tablet. Supports Intel/AMD iGPU passthrough for hardware rendering (glamor) and VAAPI video encoding. Includes libretro cores for NES, SNES, Mega Drive, Game Boy, PlayStation, N64, PSP and more. ROMs are provided via a host bind mount (NAS CIFS or local folder). Gamepad works through Moonlight's virtual Xbox controller."
+}
