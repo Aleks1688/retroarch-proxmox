@@ -137,9 +137,16 @@ apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xorg openbox pipewire pipewire-pulse wireplumber \
   imagemagick x11-apps joystick evtest unzip unclutter dbus-x11 curl ca-certificates p7zip-full \
   libretro-snes9x libretro-beetle-pce-fast libretro-gambatte libretro-genesisplusgx libretro-nestopia libretro-mgba libretro-beetle-psx
-[ "$GPU" = "yes" ] && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq intel-media-va-driver vainfo
+if [ "$GPU" = "yes" ] && [ -e /dev/dri/renderD128 ]; then
+  DRV=$(readlink -f /sys/class/drm/card0/device/driver 2>/dev/null || echo "")
+  case "$DRV" in
+    *amdgpu*|*radeon*) DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mesa-va-drivers vainfo ;;
+    *) DEBIAN_FRONTEND=noninteractive apt-get install -y -qq intel-media-va-driver vainfo ;;
+  esac
+fi
 id retro >/dev/null 2>&1 || useradd -m -u 1000 -G audio,video,input,render retro
-loginctl enable-linger retro; mkdir -p /run/user/1000; chown retro:retro /run/user/1000; systemd-tmpfiles --create
+RUID=1000
+loginctl enable-linger retro; mkdir -p /run/user/$RUID /home/retro/.config/sunshine /home/retro/.config/retroarch; chown -R retro:retro /run/user/$RUID /home/retro/.config; systemd-tmpfiles --create
 
 # RetroArch 1.21 (buildbot)
 mkdir -p /opt; cd /tmp
@@ -262,7 +269,7 @@ for kv in "video_vsync:false" "video_refresh_rate:60.000000" "video_hard_sync:fa
   k=${kv%%:*}; v=${kv##*:}
   grep -q "^$k = " "$CFG" && sed -i "s|^$k = .*|$k = \"$v\"|" "$CFG" || echo "$k = \"$v\"" >> "$CFG"
 done
-chown -R retro:retro /home/retro/.config/retroarch
+chown -R retro:retro /home/retro/.config
 
 systemctl daemon-reload
 systemctl enable retro-x retro-wm retro-ra retro-sunshine
