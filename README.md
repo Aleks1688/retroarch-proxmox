@@ -50,9 +50,19 @@ The installer asks for: container ID, hostname, network (DHCP/static), disk, CPU
 - **Gamepad** is enumerated as Port 2 because Sunshine also creates a virtual mouse (Port 1). Use **Device Index** to point Port 1 at the pad.
 - **`config_save_on_exit`**: edit `retroarch.cfg` only while RetroArch is stopped, or the running instance overwrites your edits.
 
+## ⚠️ Hardware requirement (read this first)
+
+**This console is designed for a host with an integrated GPU (iGPU)** — Intel N100/N-series (VAAPI) or an AMD APU / Ryzen-with-graphics (VAAPI via Mesa). The iGPU powers both RetroArch rendering (glamor) and **Sunshine hardware video encoding (VAAPI)** — the latter is what makes game streaming low-latency.
+
+**Without a GPU** (headless server CPU / GPU-less CI runner):
+- RetroArch still runs via software rendering (Xvfb + llvmpipe) — fine for 8/16-bit, slow for PSX/N64.
+- **Sunshine may fail to start** (it wants a working hardware encoder), so streaming is unreliable. The app is therefore **validated on iGPU hosts only**.
+
+The VAAPI driver is auto-selected by vendor (Intel → `intel-media-va-driver`, AMD → `mesa-va-drivers`).
+
 ## Status
 
-Prototype verified on a home Proxmox (Intel N100): NES/SNES/Mega Drive/GBA/PlayStation/N64/PSP all running, ~45% CPU under load, ~2% idle, hardware VAAPI encode confirmed.
+Prototype verified on a home Proxmox **Intel N100**: NES/SNES/Mega Drive/GBA/PlayStation/N64/PSP all running, ~45% CPU under load, ~2% idle, hardware VAAPI encode confirmed. Also streamed over Tailscale (mobile) with some latency (CGNAT→DERP).
 
 ## License
 
